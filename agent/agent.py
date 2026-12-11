@@ -49,6 +49,7 @@ Como parar: fechar a janela ou carregar Ctrl+C.
 """
 
 import argparse
+import sys
 import base64
 import difflib
 import hashlib
@@ -538,7 +539,7 @@ class AgenteHandler(BaseHTTPRequestHandler):
         # (nunca dentro do projeto, para nao poluir o repositorio).
         backup = None
         if existia:
-            pasta_backups = Path(__file__).resolve().parent / "backups"
+            pasta_backups = pasta_base() / "backups"
             pasta_backups.mkdir(exist_ok=True)
             carimbo = datetime.now().strftime("%Y%m%d-%H%M%S")
             destino_backup = pasta_backups / f"{carimbo}-{alvo.name}"
@@ -619,12 +620,80 @@ class AgenteHandler(BaseHTTPRequestHandler):
     do_OPTIONS = _recusar_escrita
 
 
+
+def pasta_base() -> Path:
+    """Pasta do agente: junto ao .exe quando empacotado, junto ao .py em dev."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent
+
+
+def assistente_primeiro_arranque(caminho_config: Path):
+    """Sem pasta configurada: pede a pasta do projeto numa janela e
+    guarda o config.json. Devolve o caminho escolhido ou None."""
+    try:
+        import tkinter as tk
+        from tkinter import filedialog, messagebox
+    except Exception:
+        return None
+    janela = tk.Tk(); janela.withdraw()
+    messagebox.showinfo(
+        "MuseOnPC",
+        "Bem-vindo ao MuseOnPC.\n\nEscolhe a pasta do projeto onde a "
+        "tua IA pode trabalhar. Ela so ve essa pasta - o resto do PC "
+        "fica fora do alcance.")
+    pasta = filedialog.askdirectory(title="MuseOnPC - pasta do projeto")
+    janela.destroy()
+    if not pasta:
+        return None
+    config = {"raiz": pasta, "porta": 8765, "modo_ligacao": "tailscale",
+              "ips_permitidos": [], "tamanho_maximo_kb": 512}
+    caminho_config.write_text(json.dumps(config, indent=2, ensure_ascii=False),
+                              encoding="utf-8")
+    print(f"Configuracao guardada em {caminho_config}")
+    print(f"Pasta do projeto: {pasta}")
+    return pasta
+
+
+
+def seletor_de_projeto(caminho_config: Path, dados: dict):
+    """Arranque com projeto guardado: continuar nele ou escolher outro.
+    Devolve a pasta escolhida (atualiza o config) ou None para manter."""
+    atual = dados.get("raiz") or ""
+    if not atual or not Path(atual).is_dir():
+        return None
+    try:
+        import tkinter as tk
+        from tkinter import filedialog, messagebox
+    except Exception:
+        return None
+    janela = tk.Tk(); janela.withdraw()
+    continuar = messagebox.askyesno(
+        "MuseOnPC",
+        f"Projeto atual:\n{atual}\n\nContinuar neste projeto?\n"
+        "(Nao = escolher outra pasta)")
+    if continuar:
+        janela.destroy()
+        return None
+    pasta = filedialog.askdirectory(title="MuseOnPC - pasta do projeto")
+    janela.destroy()
+    if not pasta or pasta == atual:
+        return None
+    dados = dict(dados); dados["raiz"] = pasta
+    caminho_config.write_text(json.dumps(dados, indent=2, ensure_ascii=False),
+                              encoding="utf-8")
+    print(f"Projeto trocado para: {pasta}")
+    return pasta
+
+
 def main():
-    base = Path(__file__).resolve().parent
-    parser = argparse.ArgumentParser(description="Muse Plugin Local v0.4 (leitura+escrita, Tailscale + lista de permissao)")
+    base = pasta_base()
+    parser = argparse.ArgumentParser(description="MuseOnPC Agent v0.4 (leitura+escrita, Tailscale + lista de permissao)")
     parser.add_argument("--config", default=str(base / "config.json"),
                         help="Caminho do ficheiro de configuracao (por defeito: config.json junto ao agente)")
     parser.add_argument("--root", default=None, help="Substituir a raiz definida na configuracao")
+    parser.add_argument("--sem-seletor", action="store_true",
+                        help="Nao mostrar o seletor de projeto no arranque")
     parser.add_argument("--port", type=int, default=None, help="Substituir a porta definida na configuracao")
     parser.add_argument("--modo", choices=["local", "tailscale"], default=None,
                         help="Modo de ligacao (por defeito: o da configuracao, 'local')")
@@ -634,6 +703,9 @@ def main():
     args = parser.parse_args()
 
     dados = carregar_config(Path(args.config))
+    if not args.root and not args.sem_seletor:
+        seletor_de_projeto(Path(args.config), dados)
+        dados = carregar_config(Path(args.config))
     raiz_texto = args.root or dados.get("raiz") or ""
     porta = args.port or int(dados.get("porta") or 8765)
     limite_kb = int(dados.get("tamanho_maximo_kb") or 512)
@@ -664,6 +736,18 @@ def main():
     except OSError:
         pass
 
+    if (not raiz_texto.strip() or not raiz.is_dir()) and not args.root:
+        escolhida = assistente_primeiro_arranque(Path(args.config))
+        if escolhida:
+            dados = carregar_config(Path(args.config))
+            raiz = Path(escolhida).expanduser().resolve()
+            modo = str(dados.get("modo_ligacao") or modo).strip().lower()
+    if not raiz_texto.strip() and not dados.get("raiz"):
+        print()
+        print("ERRO: nenhuma pasta de projeto escolhida.")
+        print("Arranca outra vez e escolhe a pasta do projeto, ou define")
+        print('a chave "raiz" no config.json junto ao agente.')
+        return 1
     if not raiz.is_dir():
         print()
         print("ERRO: a pasta raiz nao existe:")
