@@ -1,0 +1,4 @@
+agent/config.json
+agent/token.txt
+agent/backups/
+__pycache__/

@@ -1,0 +1,7 @@
+{
+  "raiz": "C:\\caminho\\para\\o\\teu\\projeto",
+  "porta": 8765,
+  "modo_ligacao": "local",
+  "ips_permitidos": [],
+  "tamanho_maximo_kb": 512
+}
