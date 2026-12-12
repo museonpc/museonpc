@@ -1,72 +1,95 @@
-# MuseOnPC — Guia do testador beta / Beta tester guide
+# MuseOnPC — Beta tester guide
 
-Obrigado por testares o MuseOnPC. Em 10 minutos tens a tua IA a
-trabalhar num projeto no teu PC - só na pasta que escolheres, com
-cada escrita registada num commit Git. / Thanks for testing
-MuseOnPC. In 10 minutes your AI is working on a project on your PC -
-only inside the folder you choose, every write recorded as a Git
-commit.
+Thanks for testing MuseOnPC. In 10 minutes your AI is working on a
+project on your PC — only inside the folder you choose, every write
+recorded as a Git commit.
 
-## 1. Antes de começar / Before you start
+## 1. Before you start
 
-- Um PC Windows 10/11.
-- Conta gratuita no [Tailscale](https://tailscale.com) instalada e
-  ligada no PC (é a rede privada por onde a IA chega ao agente;
-  nada fica exposto à internet).
-- Um projeto teu numa pasta, idealmente com Git inicializado
-  (`git init`) — é o que dá o histórico de cada escrita.
+- A Windows 10/11 PC.
+- A free [Tailscale](https://tailscale.com) account, installed and
+  connected on the PC (the private network your AI uses to reach
+  the agent; nothing is exposed to the internet).
+- Your project in a folder, ideally with Git initialized
+  (`git init`) — that is what gives every write its history.
 
-## 2. Instalar / Install
+## 2. Install
 
-1. Descarrega `MuseOnPC.exe` do link do convite e guarda-o numa
-   pasta própria, por exemplo `Documentos\MuseOnPC`.
-2. Duplo clique. O Windows pode avisar "editor desconhecido"
-   (SmartScreen) porque o beta ainda não tem assinatura de código:
-   clica **Mais informações → Executar mesmo assim**.
-3. No primeiro arranque, escolhe a **pasta do projeto**. A IA só
-   verá essa pasta. Podes trocar de projeto em cada arranque.
+1. Download `MuseOnPC.exe` from your invite link and keep it in its
+   own folder, e.g. `Documents\MuseOnPC`.
+2. Double-click. Windows may warn about an "unknown publisher"
+   (SmartScreen) because the beta is not code-signed yet: click
+   **More info → Run anyway**.
+3. On first launch, choose the **project folder**. The AI only ever
+   sees that folder. You can switch projects at every launch.
 
-## 3. Emparelhar / Pair
+## 3. Pair
 
-O agente só aceita pedidos do dispositivo da tua IA ou com o token
-local. No convite recebes o endereço do dispositivo da IA:
+The agent only accepts requests from devices you authorize. Your
+invite includes your AI device's address:
 
-1. Fecha o MuseOnPC.
-2. Abre o `config.json` junto ao `.exe` e põe esse endereço em
+1. Close MuseOnPC.
+2. Open `config.json` next to the `.exe` and put that address in
    `"ips_permitidos": ["100.x.y.z"]`.
-3. Volta a abrir o MuseOnPC e confirma o projeto (**Sim**).
+3. Reopen MuseOnPC and confirm the project (**Yes**).
 
-A janela do agente mostra o endereço e regista cada pedido com a
-origem. **Fechar a janela corta o acesso imediatamente.**
+The agent window shows its address and logs every request with its
+origin. **Closing the window cuts access immediately.**
 
-## 4. Primeira sessão / First session
+## 4. First session
 
-1. Diz à IA o que queres fazer e aprova o plano da sessão.
-2. A IA lê e escreve dentro da pasta; cada escrita aparece na
-   janela do agente, guarda backup da versão anterior e cria um
-   commit Git só desse ficheiro.
-3. No fim, revê os commits (`git log`) — podes reverter qualquer
-   escrita. A IA não consegue apagar nem mover ficheiros, nem tocar
-   em `.env`, chaves ou pastas `.git`.
+1. Tell your AI what you want to do and approve the session plan.
+2. The AI reads and writes inside the folder; every write shows in
+   the agent window, backs up the previous version and creates a
+   Git commit of that file only.
+3. Afterwards, review the commits (`git log`) — any write can be
+   reverted. The AI cannot delete or move files, nor touch `.env`,
+   keys or `.git` folders.
 
-## 5. Problemas comuns / Troubleshooting
+## 5. Troubleshooting
 
-- **401 Unauthorized**: o endereço da IA não está em
-  `ips_permitidos`, ou editaste o `config.json` de outra pasta.
-  Confirma que é o ficheiro junto ao `.exe` e reinicia o agente.
-- **A IA não chega ao agente**: confirma que o Tailscale está
-  ligado nos dois lados e que a janela do MuseOnPC está aberta.
-- **Escolhi a pasta errada**: fecha e reabre; no seletor escolhe
-  **Não** e aponta para a pasta certa.
+- **401 Unauthorized**: your AI's address is not in
+  `ips_permitidos`, or you edited another folder's `config.json`.
+  Check the file next to the `.exe` and restart the agent.
+- **The AI cannot reach the agent**: Tailscale is off on one side,
+  or the MuseOnPC window is closed.
+- **Wrong folder**: close and reopen; in the picker choose **No**
+  and point to the right folder.
 
 ## 6. Feedback
 
-Depois da primeira sessão, responde a 4 perguntas (email do
-convite): conseguiste ligar sem ajuda? A IA escreveu onde devia?
-Sentiste-te seguro com o acesso? Pagarias 10 USD/mês pela versão
-com emparelhamento automático? / After your first session, tell us:
-did you connect unaided? Did the AI write where it should? Did you
-feel safe? Would you pay 10 USD/month for automatic pairing?
+After your first session, answer 4 questions (invite email): did
+you connect unaided? Did the AI write where it should? Did you
+feel safe? Would you pay for automatic pairing?
 
-MuseOnPC é um projeto independente, não afiliado à Meta. /
 MuseOnPC is an independent project, not affiliated with Meta.
+
+---
+
+# Guia do testador beta (português)
+
+Obrigado por testares o MuseOnPC. Em 10 minutos tens a tua IA a
+trabalhar num projeto no teu PC — só na pasta que escolheres, com
+cada escrita registada num commit Git.
+
+1. **Antes**: PC Windows, Tailscale gratuito ligado, projeto numa
+   pasta idealmente com Git (`git init`).
+2. **Instalar**: guarda o `MuseOnPC.exe` numa pasta própria, duplo
+   clique (no aviso do SmartScreen: **Mais informações → Executar
+   mesmo assim**) e escolhe a pasta do projeto no primeiro arranque.
+3. **Emparelhar**: fecha o MuseOnPC, põe o endereço do dispositivo
+   da tua IA em `"ips_permitidos"` no `config.json` junto ao
+   `.exe`, reabre e confirma o projeto (**Sim**). Fechar a janela
+   corta o acesso imediatamente.
+4. **Primeira sessão**: aprova o plano com a IA; cada escrita
+   aparece na janela do agente, com backup, diff e commit Git.
+   Revê com `git log` e reverte o que quiseres. A IA não apaga nem
+   move ficheiros, nem toca em `.env`, chaves ou `.git`.
+5. **Problemas**: 401 = endereço fora da lista ou `config.json`
+   errado; sem ligação = Tailscale desligado ou janela fechada;
+   pasta errada = reabrir e escolher **Não** no seletor.
+6. **Feedback**: conseguiste ligar sem ajuda? A IA escreveu onde
+   devia? Sentiste-te seguro? Pagarias pela versão com
+   emparelhamento automático?
+
+MuseOnPC é um projeto independente, não afiliado à Meta.

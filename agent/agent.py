@@ -70,6 +70,13 @@ VERSAO = "0.4"
 # IPs Tailscale permitidos por defeito: nenhum. Cada utilizador
 # preenche "ips_permitidos" no seu config.json com o IP do dispositivo
 # da sua IA (ou usa apenas o token).
+IDIOMA = "en"  # ingles e a lingua base; "pt" no config.json
+
+
+def t(en: str, pt: str) -> str:
+    return pt if IDIOMA == "pt" else en
+
+
 IPS_PERMITIDOS_PADRAO = []  # preencher no config.json com o IP do dispositivo da IA
 GAMA_TAILSCALE = ipaddress.ip_network("100.64.0.0/10")
 
@@ -207,10 +214,10 @@ def obter_ou_gerar_token(pasta_agente: Path) -> str:
     except OSError:
         pass
     print()
-    print("  NOVO TOKEN CRIADO: foi gerado um token secreto e guardado em:")
+    print(t("  NEW TOKEN CREATED: a secret token was generated and saved to:", "  NOVO TOKEN CRIADO: foi gerado um token secreto e guardado em:"))
     print(f"    {caminho}")
-    print("  Trata esse ficheiro como uma SENHA: nao o partilhes em chats.")
-    print("  (O token em si NAO aparece aqui de proposito.)")
+    print(t("  Treat that file like a PASSWORD: never share it in chats.", "  Trata esse ficheiro como uma SENHA: nao o partilhes em chats."))
+    print(t("  (The token itself is NOT shown here, on purpose.)", "  (O token em si NAO aparece aqui de proposito.)"))
     print()
     return token
 
@@ -639,10 +646,13 @@ def assistente_primeiro_arranque(caminho_config: Path):
     janela = tk.Tk(); janela.withdraw()
     messagebox.showinfo(
         "MuseOnPC",
-        "Bem-vindo ao MuseOnPC.\n\nEscolhe a pasta do projeto onde a "
-        "tua IA pode trabalhar. Ela so ve essa pasta - o resto do PC "
-        "fica fora do alcance.")
-    pasta = filedialog.askdirectory(title="MuseOnPC - pasta do projeto")
+        t("Welcome to MuseOnPC.\n\nChoose the project folder where "
+          "your AI may work. It only sees that folder - the rest of "
+          "your PC stays out of reach.",
+          "Bem-vindo ao MuseOnPC.\n\nEscolhe a pasta do projeto onde a "
+          "tua IA pode trabalhar. Ela so ve essa pasta - o resto do PC "
+          "fica fora do alcance."))
+    pasta = filedialog.askdirectory(title=t("MuseOnPC - project folder", "MuseOnPC - pasta do projeto"))
     janela.destroy()
     if not pasta:
         return None
@@ -650,8 +660,8 @@ def assistente_primeiro_arranque(caminho_config: Path):
               "ips_permitidos": [], "tamanho_maximo_kb": 512}
     caminho_config.write_text(json.dumps(config, indent=2, ensure_ascii=False),
                               encoding="utf-8")
-    print(f"Configuracao guardada em {caminho_config}")
-    print(f"Pasta do projeto: {pasta}")
+    print(t(f"Settings saved to {caminho_config}", f"Configuracao guardada em {caminho_config}"))
+    print(t(f"Project folder: {pasta}", f"Pasta do projeto: {pasta}"))
     return pasta
 
 
@@ -670,19 +680,21 @@ def seletor_de_projeto(caminho_config: Path, dados: dict):
     janela = tk.Tk(); janela.withdraw()
     continuar = messagebox.askyesno(
         "MuseOnPC",
-        f"Projeto atual:\n{atual}\n\nContinuar neste projeto?\n"
-        "(Nao = escolher outra pasta)")
+        t(f"Current project:\n{atual}\n\nContinue with this project?\n"
+          "(No = choose another folder)",
+          f"Projeto atual:\n{atual}\n\nContinuar neste projeto?\n"
+          "(Nao = escolher outra pasta)"))
     if continuar:
         janela.destroy()
         return None
-    pasta = filedialog.askdirectory(title="MuseOnPC - pasta do projeto")
+    pasta = filedialog.askdirectory(title=t("MuseOnPC - project folder", "MuseOnPC - pasta do projeto"))
     janela.destroy()
     if not pasta or pasta == atual:
         return None
     dados = dict(dados); dados["raiz"] = pasta
     caminho_config.write_text(json.dumps(dados, indent=2, ensure_ascii=False),
                               encoding="utf-8")
-    print(f"Projeto trocado para: {pasta}")
+    print(t(f"Project switched to: {pasta}", f"Projeto trocado para: {pasta}"))
     return pasta
 
 
@@ -692,6 +704,8 @@ def main():
     parser.add_argument("--config", default=str(base / "config.json"),
                         help="Caminho do ficheiro de configuracao (por defeito: config.json junto ao agente)")
     parser.add_argument("--root", default=None, help="Substituir a raiz definida na configuracao")
+    parser.add_argument("--idioma", choices=["en", "pt"], default=None,
+                        help="Interface language (default: English; 'pt' for Portuguese)")
     parser.add_argument("--sem-seletor", action="store_true",
                         help="Nao mostrar o seletor de projeto no arranque")
     parser.add_argument("--port", type=int, default=None, help="Substituir a porta definida na configuracao")
@@ -703,6 +717,10 @@ def main():
     args = parser.parse_args()
 
     dados = carregar_config(Path(args.config))
+    global IDIOMA
+    IDIOMA = (args.idioma or str(dados.get("idioma") or "en")).strip().lower()
+    if IDIOMA not in ("en", "pt"):
+        IDIOMA = "en"
     if not args.root and not args.sem_seletor:
         seletor_de_projeto(Path(args.config), dados)
         dados = carregar_config(Path(args.config))
@@ -823,41 +841,41 @@ def main():
             return 1
 
     print("=" * 62)
-    print("  MuseOnPC Agent v0.4 (LEITURA + ESCRITA)")
+    print(t("  MuseOnPC Agent v0.4 (READ + WRITE)", "  MuseOnPC Agent v0.4 (LEITURA + ESCRITA)"))
     print("=" * 62)
-    print(f"  Modo de ligacao: {modo}" + (" (endereco SIMULADO - teste)" if simulado else ""))
-    print(f"  Raiz permitida : {raiz}")
-    print(f"  Endereco       : http://{host}:{porta}")
+    print(t(f"  Connection mode: {modo}", f"  Modo de ligacao: {modo}") + (" (endereco SIMULADO - teste)" if simulado else ""))
+    print(t(f"  Allowed root   : {raiz}", f"  Raiz permitida : {raiz}"))
+    print(t(f"  Address        : http://{host}:{porta}", f"  Endereco       : http://{host}:{porta}"))
     if endereco_bind != host:
         print(f"  (teste simulado: a responder em http://{endereco_bind}:{porta})")
-    print(f"  Escrita        : POST /write, qualquer tipo de ficheiro, ate 5 MB,")
-    print("                   com backup, diff e commit local imediato")
+    print(t(f"  Writing        : POST /write, any file type, up to 5 MB,", f"  Escrita        : POST /write, qualquer tipo de ficheiro, ate 5 MB,"))
+    print(t("                   with backup, diff and immediate local commit", "                   com backup, diff e commit local imediato"))
     if modo == "tailscale":
         print()
-        print("  MODO TAILSCALE: um pedido so e aceite se vier de um")
-        print("  dispositivo permitido OU trouxer o token valido.")
+        print(t("  TAILSCALE MODE: a request is only accepted from an", "  MODO TAILSCALE: um pedido so e aceite se vier de um"))
+        print(t("  allowed device OR with the valid token.", "  dispositivo permitido OU trouxer o token valido."))
         if ips_permitidos:
-            print(f"  Dispositivos permitidos (ips_permitidos): {', '.join(ips_permitidos)}")
+            print(t(f"  Allowed devices (ips_permitidos): {', '.join(ips_permitidos)}", f"  Dispositivos permitidos (ips_permitidos): {', '.join(ips_permitidos)}"))
         else:
-            print("  ips_permitidos esta VAZIO: so o token aceita pedidos (como na v0.2).")
-        print(f"  O token esta em: {base / 'token.txt'}")
-        print("  Trata-o como uma senha. NAO o partilhes em chats.")
-        print("  Do browser deste PC (origem = o proprio PC, sem token),")
-        print("  tudo responde 401 - e isso e o comportamento CERTO.")
-        print("  Cada pedido fica registado abaixo com origem e metodo")
-        print("  de autenticacao (lista_permissao / token / recusado).")
+            print(t("  ips_permitidos is EMPTY: only the token accepts requests.", "  ips_permitidos esta VAZIO: so o token aceita pedidos (como na v0.2)."))
+        print(t(f"  The token is in: {base / 'token.txt'}", f"  O token esta em: {base / 'token.txt'}"))
+        print(t("  Treat it like a password. NEVER share it in chats.", "  Trata-o como uma senha. NAO o partilhes em chats."))
+        print(t("  From this PC\u0027s browser (no token), everything", "  Do browser deste PC (origem = o proprio PC, sem token),"))
+        print(t("  answers 401 - and that is the CORRECT behaviour.", "  tudo responde 401 - e isso e o comportamento CERTO."))
+        print(t("  Every request is logged below with origin and auth", "  Cada pedido fica registado abaixo com origem e metodo"))
+        print(t("  method (allowlist / token / refused).", "  de autenticacao (lista_permissao / token / recusado)."))
     else:
         print()
-        print("  Testa no browser:")
+        print(t("  Try in your browser:", "  Testa no browser:"))
         print(f"    http://{host}:{porta}/health")
         print(f"    http://{host}:{porta}/list?path=Assets")
     print()
-    print("  Para PARAR: fecha esta janela ou carrega Ctrl+C.")
+    print(t("  To STOP: close this window or press Ctrl+C.", "  Para PARAR: fecha esta janela ou carrega Ctrl+C."))
     print("=" * 62)
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:
-        print("\nAgente parado. Ate ja!")
+        print(t("\nAgent stopped. See you soon!", "\nAgente parado. Ate ja!"))
     finally:
         servidor.server_close()
     return 0

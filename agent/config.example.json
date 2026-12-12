@@ -3,5 +3,6 @@
   "porta": 8765,
   "modo_ligacao": "local",
   "ips_permitidos": [],
-  "tamanho_maximo_kb": 512
+  "tamanho_maximo_kb": 512,
+  "idioma": "en"
 }
